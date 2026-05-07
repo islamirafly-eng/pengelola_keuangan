@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.nav-link.active {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.auth-bg-modern {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(at 0% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+        radial-gradient(at 50% 0%, hsla(225, 39%, 23%, 1) 0, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(225, 39%, 13%, 1) 0, transparent 50%);
+}
+
+.glass-login-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.input-modern {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+    transition: all 0.3s ease;
+}
+
+.input-modern:focus {
+    border-color: #3b82f6 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+}
+
+.card-stats {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-stats:hover {
+    transform: translateY(-5px);
+}
+
+.auth-transition {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.swal-dark-popup {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-radius: 2rem !important;
+}

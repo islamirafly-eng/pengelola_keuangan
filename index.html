@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex">
+
+    <div id="delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-2xl w-full max-w-sm border border-slate-100 mx-4 transform transition-all scale-95 opacity-0" id="delete-modal-content">
+            <div class="text-center">
+                <div class="bg-rose-100 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 rotate-3">
+                    <i data-lucide="trash-2" class="text-rose-600 w-10 h-10"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-slate-800 mb-2">Hapus Transaksi?</h3>
+                <p class="text-slate-500 text-sm mb-8 px-4">Data tidak bisa dikembalikan setelah dihapus.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeDeleteModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-4 rounded-2xl transition-all">Batal</button>
+                    <button id="confirm-delete-btn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-rose-200 transition-all active:scale-95">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal" class="fixed inset-0 z-[150] flex items-center justify-center hidden overflow-hidden auth-bg-modern">
+        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-600/20 rounded-full blur-[100px] animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/20 rounded-full blur-[100px] animate-pulse" style="animation-delay: 2s"></div>
+        <div class="relative glass-login-card p-10 rounded-[3rem] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.5)] w-full max-w-md mx-4 transition-all auth-transition">
+            <div class="text-center mb-10">
+                <div id="icon-box" class="inline-flex p-4 rounded-3xl bg-blue-600 shadow-lg shadow-blue-500/30 mb-6 rotate-6 transition-all duration-500">
+                    <i id="auth-icon" data-lucide="zap" class="text-white w-8 h-8"></i>
+                </div>
+                <h2 id="auth-title" class="text-3xl font-bold text-white tracking-tight">FinanceFlow</h2>
+                <p id="auth-desc" class="text-slate-400 font-medium mt-2 italic">Optimalkan pengelolaan keuangan anda</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="reg-nama" class="input-modern w-full p-4 rounded-2xl outline-none hidden" placeholder="Nama Lengkap">
+                <div class="relative"><i data-lucide="mail" class="absolute left-4 top-4 w-5 h-5 text-slate-500"></i><input type="email" id="auth-email" class="input-modern w-full pl-12 p-4 rounded-2xl outline-none" placeholder="Email"></div>
+                <div class="relative" id="pass-container"><i data-lucide="lock" class="absolute left-4 top-4 w-5 h-5 text-slate-500"></i><input type="password" id="auth-password" class="input-modern w-full pl-12 p-4 rounded-2xl outline-none" placeholder="Password"></div>
+                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full text-white font-extrabold py-4 rounded-2xl shadow-xl transition-all duration-300 active:scale-95 mt-4">Masuk Sekarang</button>
+            </div>
+            <div class="mt-8 pt-6 border-t border-white/5 text-center">
+                <p id="toggle-reg-text" class="text-sm text-slate-400">Belum punya akun? <button onclick="switchAuthMode('register')" class="text-blue-400 font-bold hover:text-blue-300">Daftar</button></p>
+                <button id="btn-forgot" onclick="switchAuthMode('forgot')" class="text-xs text-slate-500 font-bold mt-4 hover:text-blue-400 uppercase tracking-widest">Lupa Password?</button>
+                <button id="btn-back-login" onclick="switchAuthMode('login')" class="text-sm text-blue-400 font-bold hidden">Kembali ke Login</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="w-72 bg-white border-r border-slate-100 flex-shrink-0 hidden lg:flex flex-col sticky top-0 h-screen z-50">
+        <div class="p-8"><div class="flex items-center gap-3"><div class="bg-blue-600 p-2 rounded-xl text-white"><i data-lucide="wallet" class="w-6 h-6"></i></div><h1 class="text-xl font-black tracking-tight text-blue-600">FinanceFlow</h1></div></div>
+        <nav class="flex-1 px-4 space-y-1">
+            <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Navigasi</p>
+            <button onclick="setFilter('all')" id="btn-all" class="nav-link active w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-slate-500 hover:bg-slate-50"><i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard</button>
+            <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-8 mb-4">Laporan</p>
+            <button onclick="setFilter('daily')" id="btn-daily" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-slate-500 hover:bg-slate-50"><i data-lucide="calendar-days" class="w-5 h-5"></i> Harian</button>
+            <button onclick="setFilter('monthly')" id="btn-monthly" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-slate-500 hover:bg-slate-50"><i data-lucide="calendar-range" class="w-5 h-5"></i> Bulanan</button>
+            <button onclick="setFilter('yearly')" id="btn-yearly" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-slate-500 hover:bg-slate-50"><i data-lucide="calendar" class="w-5 h-5"></i> Tahunan</button>
+        </nav>
+        <div class="p-6 mt-auto border-t border-slate-50">
+            <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold" id="user-initial">U</div>
+                <div class="flex-1 overflow-hidden"><p id="user-display-name" class="text-sm font-bold text-slate-700 truncate"></p><button onclick="logout()" class="text-[10px] text-red-500 font-black hover:underline uppercase">Keluar</button></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-4 lg:p-12 max-w-7xl mx-auto w-full">
+        <header class="flex justify-between items-end mb-10">
+            <div><h2 id="view-title" class="text-3xl font-extrabold text-slate-900 tracking-tight">Ringkasan Semua</h2><p class="text-slate-500 font-medium">Pantau arus kas anda dengan presisi</p></div>
+            <button onclick="muatSemuaData()" class="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition active:scale-90"><i data-lucide="refresh-cw" class="w-5 h-5 text-slate-400"></i></button>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="card-stats bg-white p-7 rounded-[2rem] shadow-sm border border-slate-100"><div class="bg-emerald-50 w-12 h-12 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="arrow-down-left" class="text-emerald-600 w-6 h-6"></i></div><p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pemasukan</p><p id="total-masuk" class="text-2xl font-black text-slate-900 mt-2">Rp 0</p></div>
+            <div class="card-stats bg-white p-7 rounded-[2rem] shadow-sm border border-slate-100"><div class="bg-rose-50 w-12 h-12 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="arrow-up-right" class="text-rose-600 w-6 h-6"></i></div><p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pengeluaran</p><p id="total-keluar" class="text-2xl font-black text-slate-900 mt-2">Rp 0</p></div>
+            <div class="card-stats bg-blue-600 p-7 rounded-[2rem] shadow-xl shadow-blue-200"><div class="bg-white/20 w-12 h-12 rounded-2xl flex items-center justify-center mb-5 backdrop-blur-md"><i data-lucide="banknote" class="text-white w-6 h-6"></i></div><p class="text-xs font-bold text-blue-100 uppercase tracking-widest">Sisa Saldo</p><p id="sisa-saldo" class="text-2xl font-black text-white mt-2">Rp 0</p></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4">
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 sticky top-12">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2 italic text-slate-700"><i data-lucide="plus-circle" class="text-blue-500 w-5 h-5"></i> Input Transaksi</h3>
+                    <div class="space-y-4">
+                        <input type="text" id="kategori" class="w-full border border-slate-100 bg-slate-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Kategori">
+                        <div class="flex gap-2"><select id="jenis" class="w-1/2 border border-slate-100 bg-slate-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="pemasukan">Masuk</option><option value="pengeluaran">Keluar</option></select><input type="number" id="nominal" class="w-1/2 border border-slate-100 bg-slate-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Nominal"></div>
+                        <textarea id="catatan" rows="3" class="w-full border border-slate-100 bg-slate-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Catatan..."></textarea>
+                        <button onclick="simpanTransaksi()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-black transition-all active:scale-95">Simpan Data</button>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-50 bg-slate-50/30 font-bold text-slate-600 flex justify-between items-center"><span>Riwayat Aktivitas</span><span class="text-[10px] text-slate-400 font-normal italic uppercase tracking-tighter">Real-time sync</span></div>
+                    <div class="overflow-x-auto px-4 py-2"><table class="w-full text-left border-separate border-spacing-y-3"><tbody id="tabel-body"></tbody></table></div>
+                    <div id="empty-state" class="p-20 text-center hidden"><i data-lucide="inbox" class="mx-auto w-12 h-12 text-slate-200 mb-4"></i><p class="text-slate-400 font-medium italic">Belum ada transaksi</p></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+   <script src="assets/js/main.js" defer></script>
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/dashboard.js" defer></script>
+</body>
+</html>
